@@ -21,8 +21,11 @@ test("端口规则", () => {
 });
 
 test("规则转权限 origins", () => {
+  // Chrome match pattern 不允许半段通配，test* 段须整段换成 *
   assert.deepStrictEqual(U.ruleToOrigins("test*.example.com"),
-    ["http://test*.example.com/*", "https://test*.example.com/*"]);
+    ["http://*.example.com/*", "https://*.example.com/*"]);
+  assert.deepStrictEqual(U.ruleToOrigins("test*.localhost"),
+    ["http://*.localhost/*", "https://*.localhost/*"]);
   assert.deepStrictEqual(U.ruleToOrigins("localhost:8080"),
     ["http://localhost:8080/*", "https://localhost:8080/*"]);
 });

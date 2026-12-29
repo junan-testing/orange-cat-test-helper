@@ -5,7 +5,7 @@
   window.__octhPanelLoaded = true;
   const U = window.OCTHUtils;
   const SKILLS = window.OCTHSKILLS || [];
-  const VERSION = "0.6.5";
+  const VERSION = "0.6.7";
 
   const ICONS = {
     swap: '<path d="M4 7h13M13 3l4 4-4 4M20 17H7M11 13l-4 4 4 4"/>',
@@ -380,12 +380,21 @@
   }
   async function loadState() {
     const res = await send({ type: "octh:get-state" });
+    if (!res || !res.ok || !res.state) {
+      // 后台无响应时不能让面板静默白屏：给默认空状态并提示
+      state = { settings: { theme: "system", ballEnabled: true, ballPos: null, catAnim: true, onboarded: true, remindDays: 1, reminded: {} },
+        rules: [], intercept: [], mocks: [], links: [], environments: [], recordings: [] };
+      setTimeout(() => toast("读取配置失败：" + ((res && res.error) || "后台无响应") + "，请刷新页面重试"), 300);
+      return state;
+    }
     state = res.state;
     return state;
   }
   async function save(patch) {
     Object.assign(state, patch);
-    await send({ type: "octh:set-state", patch });
+    const res = await send({ type: "octh:set-state", patch });
+    if (!res || !res.ok) toast("保存失败：" + ((res && res.error) || "后台无响应") + "，刚才的修改可能没存上");
+    return res;
   }
   function isDark() {
     const t = state.settings.theme;
@@ -1293,7 +1302,9 @@
     mock.querySelector('[data-m="apply"]').onclick = async () => { await applyMocks(); toast("已应用到当前页"); };
   }
   async function applyMocks() {
-    await send({ type: "octh:inject-mock" });
+    const res = await send({ type: "octh:inject-mock" });
+    if (!res || !res.ok) toast("Mock 应用失败：" + ((res && res.error) || "后台无响应"));
+    return res;
     window.postMessage({ source: "octh-mock", rules: state.mocks }, "*");
   }
 
@@ -2888,7 +2899,8 @@
       resultEl.innerHTML = '<div class="sub" style="margin-top:10px">巡检中…</div>';
       try {
         for (const acc of picked) {
-          await send({ type: "octh:apply-snapshot", url: location.href, cookies: acc.snapshot.cookies });
+          const ap = await send({ type: "octh:apply-snapshot", url: location.href, cookies: acc.snapshot.cookies });
+          if (!ap || !ap.ok) toast("巡检切换「" + acc.name + "」失败：" + ((ap && ap.error) || "后台无响应") + "，该账号结果不可靠");
           writeStorage(acc.snapshot.storage);
           const token = snapshotToken(acc);
           for (const p of paths) {
@@ -2908,7 +2920,8 @@
         }
       } finally {
         if (original && original.snapshot) {
-          await send({ type: "octh:apply-snapshot", url: location.href, cookies: original.snapshot.cookies });
+          const rp = await send({ type: "octh:apply-snapshot", url: location.href, cookies: original.snapshot.cookies });
+          if (!rp || !rp.ok) toast("恢复原账号失败，请手动切换回「" + original.name + "」");
           writeStorage(original.snapshot.storage);
         }
       }
@@ -3095,8 +3108,8 @@
             const origins = [new URL(target).origin + "/*"];
             const granted = await requestPermission(origins);
             if (granted) {
-              await send({ type: "octh:apply-snapshot", url: target, cookies: acc.snapshot.cookies });
-              toast("账号 Cookie 已跟随，正在跳转…");
+              const ap = await send({ type: "octh:apply-snapshot", url: target, cookies: acc.snapshot.cookies });
+              toast(ap && ap.ok ? "账号 Cookie 已跟随，正在跳转…" : "Cookie 跟随失败（" + ((ap && ap.error) || "后台无响应") + "），直接跳转…");
             } else toast("未授权目标域名，Cookie 未跟随，直接跳转…");
           } else toast("正在跳转到 " + env.name + "…");
           setTimeout(() => { location.href = target; }, 350);

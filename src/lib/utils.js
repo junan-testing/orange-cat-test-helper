@@ -38,7 +38,9 @@
   function ruleToOrigins(rule) {
     const p = parseRule(rule);
     if (!p) return [];
-    const host = p.host.replace(/\*/g, "*");
+    // Chrome match pattern 只允许整段通配（*.example.com），test*.example.com
+    // 这种半段通配不合法，permissions 申请会直接失败；含 * 的段整段换成 *
+    const host = p.host.split(".").map((seg) => seg.includes("*") ? "*" : seg).join(".");
     const portPart = p.port && p.port !== "*" ? ":" + p.port : "";
     return ["http://" + host + portPart + "/*", "https://" + host + portPart + "/*"];
   }

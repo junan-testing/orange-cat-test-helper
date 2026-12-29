@@ -184,6 +184,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         case "octh:grant-result": {
           const p = pendingGrants.get(msg.token);
           if (p) { pendingGrants.delete(msg.token); p.resolve(!!msg.granted); }
+          // Edge 下授权页 window.close() 可能被拦，后台主动关掉授权页标签
+          if (sender.tab && sender.tab.id) chrome.tabs.remove(sender.tab.id).catch(() => {});
           sendResponse({ ok: true });
           break;
         }

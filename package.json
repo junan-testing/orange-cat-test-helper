@@ -1,6 +1,6 @@
 {
   "name": "orange-cat-test-helper",
-  "version": "0.6.5",
+  "version": "0.6.7",
   "private": true,
   "description": "橘猫测试助手：测试环境账号一键切换、复制登录凭证、接口拦截与常用测试工具（浏览器插件）",
   "scripts": {

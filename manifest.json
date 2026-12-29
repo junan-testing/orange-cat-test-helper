@@ -1,0 +1,75 @@
+{
+  "action": {
+    "default_icon": {
+      "128": "icons/icon128.png",
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    },
+    "default_title": "橘猫测试助手（点击开关悬浮橘猫）"
+  },
+  "background": {
+    "service_worker": "src/background.js"
+  },
+  "description": "测试环境账号一键切换、复制登录凭证、接口拦截与常用测试工具。数据只存本地。",
+  "icons": {
+    "128": "icons/icon128.png",
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png"
+  },
+  "manifest_version": 3,
+  "name": "橘猫测试助手",
+  "optional_host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "permissions": [
+    "storage",
+    "cookies",
+    "activeTab",
+    "scripting",
+    "declarativeNetRequest"
+  ],
+  "version": "0.6.4",
+  "web_accessible_resources": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "resources": [
+        "icons/cat.webp",
+        "src/lib/utils.js",
+        "src/lib/skills.js",
+        "assets/cat-sleep.webp",
+        "assets/cat-stretch.webp",
+        "assets/cat-stand.webp",
+        "assets/cat-settle1.webp",
+        "assets/cat-settle2.webp",
+        "assets/cat-settle3.webp",
+        "assets/cat-settle4.webp",
+        "assets/cat-settle5.webp",
+        "assets/cat-settle6.webp",
+        "assets/cat-settle7.webp",
+        "assets/cat-settle8.webp",
+        "assets/cat-walk1.webp",
+        "assets/cat-walk2.webp",
+        "assets/cat-walk3.webp",
+        "assets/cat-walk4.webp",
+        "assets/cat-walk5.webp",
+        "assets/cat-walk6.webp",
+        "assets/cat-walk7.webp",
+        "assets/cat-walk8.webp",
+        "assets/cat-turn1.webp",
+        "assets/cat-turn2.webp",
+        "assets/cat-turn3.webp",
+        "assets/cat-turn4.webp",
+        "assets/cat-turn5.webp",
+        "assets/cat-turn6.webp",
+        "assets/cat-turn7.webp",
+        "assets/cat-turn8.webp"
+      ]
+    }
+  ]
+}

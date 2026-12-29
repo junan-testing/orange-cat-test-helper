@@ -1,10 +1,10 @@
 # Orange Cat Test Helper
 
-A sleeping orange cat floats in the corner of your page, breathing softly. Click it and it stretches, stands up and paces along the top edge of the tester toolbox panel: one-click account switching across test environments, copy login credentials, request interception, and everyday testing utilities. All data stays local.
+A sleeping orange cat floats in the corner of your page, breathing softly. Click it to open the tester toolbox panel: one-click account switching across test environments, copy login credentials, request interception, and everyday testing utilities. All data stays local.
 
 ## Preview
 
-![Panel home, cat pacing along the top edge](docs/images/panel-home.png)
+![Panel home, sleeping cat in the corner](docs/images/panel-home.png)
 
 Panel home: current domain, matched rule and account on top, copy-credentials row below, then the tool grid. Screenshot taken in the local mock environment; the version number shown is from when it was captured.
 
@@ -18,7 +18,7 @@ Panel home: current domain, matched rule and account on top, copy-credentials ro
 1. Download this repo (or unzip the Release package).
 2. Open `chrome://extensions` (or `edge://extensions`), enable Developer mode.
 3. Click "Load unpacked" and select the repo root (where `manifest.json` lives).
-4. Open any page and click the cat icon in the toolbar; click the floating cat to open the panel — the cat paces along the panel's top edge and walks back to sleep when you close it or start recording (can be disabled in Settings).
+4. Open any page and click the cat icon in the toolbar; click the floating cat to open the panel — it stays in place, breathing (can be disabled in Settings).
 5. Follow the onboarding: add a domain rule (e.g. `test*.example.com`), log in, save an account snapshot, then switch in one click.
 
 Local acceptance environment: `node mock/server.js`, then visit http://test1.localhost:8080 (see mock/README.md).

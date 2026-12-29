@@ -31,7 +31,7 @@
     "scripting",
     "declarativeNetRequest"
   ],
-  "version": "0.6.7",
+  "version": "0.6.9",
   "web_accessible_resources": [
     {
       "matches": [
@@ -41,34 +41,7 @@
       "resources": [
         "icons/cat.webp",
         "src/lib/utils.js",
-        "src/lib/skills.js",
-        "assets/cat-sleep.webp",
-        "assets/cat-stretch.webp",
-        "assets/cat-stand.webp",
-        "assets/cat-settle1.webp",
-        "assets/cat-settle2.webp",
-        "assets/cat-settle3.webp",
-        "assets/cat-settle4.webp",
-        "assets/cat-settle5.webp",
-        "assets/cat-settle6.webp",
-        "assets/cat-settle7.webp",
-        "assets/cat-settle8.webp",
-        "assets/cat-walk1.webp",
-        "assets/cat-walk2.webp",
-        "assets/cat-walk3.webp",
-        "assets/cat-walk4.webp",
-        "assets/cat-walk5.webp",
-        "assets/cat-walk6.webp",
-        "assets/cat-walk7.webp",
-        "assets/cat-walk8.webp",
-        "assets/cat-turn1.webp",
-        "assets/cat-turn2.webp",
-        "assets/cat-turn3.webp",
-        "assets/cat-turn4.webp",
-        "assets/cat-turn5.webp",
-        "assets/cat-turn6.webp",
-        "assets/cat-turn7.webp",
-        "assets/cat-turn8.webp"
+        "src/lib/skills.js"
       ]
     }
   ]

@@ -5,7 +5,7 @@
   window.__octhPanelLoaded = true;
   const U = window.OCTHUtils;
   const SKILLS = window.OCTHSKILLS || [];
-  const VERSION = "0.6.7";
+  const VERSION = "0.6.9";
 
   const ICONS = {
     swap: '<path d="M4 7h13M13 3l4 4-4 4M20 17H7M11 13l-4 4 4 4"/>',
@@ -49,17 +49,15 @@
   const CSS = `
   :host{all:initial}
   *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
-  .ball{position:fixed;z-index:2147483646;width:88px;height:80px;cursor:pointer;user-select:none;touch-action:none;will-change:transform}
-  .ball .catflip{width:84px;height:75px;margin:2px auto 0;pointer-events:none;position:relative}
-  .ball .catbreath{position:absolute;inset:0;transform-origin:50% 92%}
-  .ball .catimg{position:absolute;inset:0;width:84px;height:75px;object-fit:contain;pointer-events:none;opacity:0}
-  .ball.sleeping.anim .catflip{animation:catbreathe 2.8s ease-in-out infinite}
-  @keyframes catbreathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.025,1.05)}}
-  .zzz{position:absolute;right:8px;top:0;font-weight:800;color:#007aff;font-size:15px;display:none;pointer-events:none;text-shadow:0 1px 2px #fff}
-  .ball.sleeping.anim .zzz{display:block;animation:float 2.8s ease-in-out infinite}
-  .ball.paused .catflip,.ball.paused .zzz,.ball.paused .recdot{animation-play-state:paused!important}
-  @media (prefers-reduced-motion:reduce){.ball .catflip,.ball .zzz,.ball .recdot{animation:none!important}}
-  @keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+  .ball{position:fixed;z-index:2147483646;width:56px;height:56px;cursor:pointer;user-select:none;touch-action:none}
+  .ball .catimg{width:56px;height:56px;border-radius:50%;object-fit:cover;box-shadow:0 4px 14px rgba(17,24,39,.3);pointer-events:none;display:block}
+  .ball.anim .catimg{animation:breathe 2.6s ease-in-out infinite}
+  .zzz{position:absolute;right:-6px;top:-10px;font-weight:800;color:#007aff;font-size:15px;display:none;pointer-events:none;text-shadow:0 1px 2px #fff}
+  .ball.anim .zzz{display:block;animation:float 2.6s ease-in-out infinite}
+  .ball.paused .catimg,.ball.paused .zzz,.ball.paused .recdot{animation-play-state:paused!important}
+  @media (prefers-reduced-motion:reduce){.ball .catimg,.ball .zzz,.ball .recdot{animation:none!important}}
+  @keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+  @keyframes recdotpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
   @keyframes float{0%{opacity:0;transform:translateY(4px) scale(.8)}40%{opacity:1}100%{opacity:0;transform:translateY(-11px) scale(1.15)}}
   .panel{position:fixed;z-index:2147483647;width:320px;max-width:calc(100vw - 16px);max-height:min(82vh,560px);overflow-y:scroll;border-radius:20px;padding:12px;box-shadow:0 12px 34px rgba(17,24,39,.22);font-size:13px;line-height:1.45}
   .panel.light{background:#f4f6fb;color:#111827}
@@ -140,8 +138,8 @@
   .light .gtitle{color:#5f6b7a}.dark .gtitle{color:#a9b2c2}
   .gbtn{position:relative}
   .gbadge{position:absolute;top:6px;right:6px;min-width:17px;height:17px;border-radius:9px;background:#ff3b30;color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 4px}
-  .ball .badge{position:absolute;top:0;right:0;min-width:19px;height:19px;border-radius:10px;background:#ff3b30;color:#fff;font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 5px;box-shadow:0 2px 6px rgba(0,0,0,.3);pointer-events:none}
-  .ball .recdot{position:absolute;bottom:2px;left:2px;width:15px;height:15px;border-radius:50%;background:#ff3b30;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);pointer-events:none;animation:breathe 1.2s ease-in-out infinite}
+  .ball .badge{position:absolute;top:-4px;right:-4px;min-width:19px;height:19px;border-radius:10px;background:#ff3b30;color:#fff;font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 5px;box-shadow:0 2px 6px rgba(0,0,0,.3);pointer-events:none}
+  .ball .recdot{position:absolute;bottom:-2px;left:-2px;width:15px;height:15px;border-radius:50%;background:#ff3b30;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);pointer-events:none;animation:recdotpulse 1.2s ease-in-out infinite}
   mark{background:#ffe58f;color:inherit;border-radius:2px;padding:0 1px}
   mark.cur{background:#ff9500;color:#fff}
   .searchbar{display:flex;gap:6px;align-items:center;margin-top:10px}
@@ -363,7 +361,7 @@
   function positionCatBubble() {
     if (!catBubbleEl || !catBubbleEl.classList.contains("show")) return;
     const cp = catAbs();
-    catBubbleEl.style.left = Math.max(8, Math.min(innerWidth - 238, cp.x + 44 > innerWidth / 2 ? cp.x - 228 : cp.x + 92)) + "px";
+    catBubbleEl.style.left = Math.max(8, Math.min(innerWidth - 238, cp.x + 28 > innerWidth / 2 ? cp.x - 228 : cp.x + 64)) + "px";
     catBubbleEl.style.top = Math.max(8, cp.y + 8) + "px";
   }
   async function copyText(text, label) {
@@ -410,269 +408,33 @@
     return (rule.accounts || []).find((a) => a.current) || null;
   }
 
-  /* ---------- 动态橘猫（悬浮入口状态机） ----------
-     帧动画做密：醒（蜷睡→抬头→伸懒腰→站立）、走路 8 帧循环、
-     转身 8 帧（侧面→三-quarter→正面→三-quarter→反向侧面，不镜像翻转）、
-     回窝（站立→坐下→趴下→蜷睡）。走路/转身精灵硬切（交叉淡入的
-     半透明双影是频闪主因），醒/睡过渡保留短淡入；帧图按重心+地面线注册。
-     睡觉本体呼吸+Zzz；拖动停步趴好；截图隐藏；设置可关动态，
-     prefers-reduced-motion 时自动静态。 */
-  const CAT_W = 84, CAT_H = 75;
-  const CAT_FRAMES = ["sleep", "stretch", "stand",
-    "settle1", "settle2", "settle3", "settle4", "settle5", "settle6", "settle7", "settle8",
-    "walk1", "walk2", "walk3", "walk4", "walk5", "walk6", "walk7", "walk8",
-    "turn1", "turn2", "turn3", "turn4", "turn5", "turn6", "turn7", "turn8"];
-  const CAT_WALK = ["walk1", "walk2", "walk3", "walk4", "walk5", "walk6", "walk7", "walk8"];
+  /* ---------- 悬浮橘猫（原本图片 + 呼吸效果） ----------
+     静态睡猫图原位呼吸（本体缩放）+ 小 Zzz；开/关面板、录制时猫不离位，
+     不再踱步/转身/小跑。设置「橘猫呼吸」可关；系统减少动态效果时自动静态；
+     页面不可见时暂停动画。录制红点、气泡、错误角标保留在猫旁。 */
   const ball = document.createElement("div");
-  ball.className = "ball sleeping";
+  ball.className = "ball";
   ball.title = "橘猫测试助手（拖动移动，点击展开）";
-  ball.innerHTML = '<div class="catflip"><img class="catimg" alt="橘猫"><img class="catimg" alt=""></div><span class="zzz">Z</span>' +
+  ball.innerHTML = '<img class="catimg" src="' + chrome.runtime.getURL("icons/cat.webp") + '" alt="橘猫"><span class="zzz">Z</span>' +
     '<span class="badge" style="display:none"></span><span class="recdot" style="display:none" title="录制中"></span>';
   shadow.appendChild(ball);
-  const catFlip = ball.querySelector(".catflip");
-  const catImgs = ball.querySelectorAll(".catimg");
-  let catLayer = 0;
-  const catFrameUrl = (name) => chrome.runtime.getURL("assets/cat-" + name + ".webp");
-  for (const f of CAT_FRAMES) { const pre = new Image(); pre.src = catFrameUrl(f); if (pre.decode) pre.decode().catch(() => {}); }
-  let catState = "sleep"; // sleep|wake|walk|turn|return|settle|drag|static
-  let catFrame = "", catFlipFrame = false;
-  let catX = 0, catY = 0, catDir = 1, catBob = 0, catFaceLeft = false; // transform 偏移、朝向与走路起伏
-  let catTimers = [], catRaf = 0, catLastTs = 0, catWalkIdx = 0, catDistAcc = 0, catDistTotal = 0;
-  let catGlide = null, catWatchdog = 0, catBaseX = 0, catBaseY = 0; // 上跑道滑行、rAF 看门狗、球基准位缓存
-  let runway = null; // {minX,maxX,y} 面板顶边跑道（绝对坐标）
   function catAnimOn() {
     return !!(state && state.settings.catAnim !== false) &&
       !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   }
-  // 双层交叉淡入：新帧在上层淡入，旧帧同步淡出，避免硬切与拖影
-  function setCatFrame(name, fadeMs, flip) {
-    if (catFrame === name && !flip === !catFlipFrame) return;
-    const first = !catFrame;
-    catFrame = name; catFlipFrame = !!flip;
-    const next = catImgs[1 - catLayer], cur = catImgs[catLayer];
-    next.src = catFrameUrl(name);
-    next.style.transform = flip ? "scaleX(-1)" : "none";
-    const fade = first ? 0 : (fadeMs == null ? 200 : fadeMs);
-    next.style.transition = "opacity " + fade + "ms ease-in-out";
-    cur.style.transition = "opacity " + fade + "ms ease-in-out";
-    next.style.opacity = "1";
-    cur.style.opacity = "0";
-    catLayer = 1 - catLayer;
-  }
-  let catTransMs = -1;
-  function applyCatTransform(ms) {
-    if (ms !== catTransMs) { catTransMs = ms; ball.style.transition = ms ? "transform " + ms + "ms cubic-bezier(.22,.61,.36,1)" : "none"; }
-    ball.style.transform = "translate(" + catX + "px," + catY + "px)";
-    catFlip.style.transform = "translateY(" + catBob.toFixed(2) + "px)";
-  }
-  function catAbs() { return { x: catBaseX + catX, y: catBaseY + catY }; }
-  function cacheCatBase() { catBaseX = ball.offsetLeft; catBaseY = ball.offsetTop; }
-  function clearCatTimers() { for (const t of catTimers) clearTimeout(t); catTimers = []; }
-  function catLater(fn, ms) { catTimers.push(setTimeout(fn, ms)); }
-  function stopCatRaf() { if (catRaf) cancelAnimationFrame(catRaf); catRaf = 0; catLastTs = 0; }
-  // rAF 单链兜底：预览 iframe/后台页 rAF 可能被节流或不投递，
-  // 看门狗发现走路状态长时间没帧就用定时器驱动同一循环，猫不会原地僵住
-  function ensureCatLoop() {
-    if (!catRaf) catRaf = requestAnimationFrame(catLoop);
-    if (!catWatchdog) {
-      catWatchdog = setInterval(() => {
-        if (catState !== "walk" && catState !== "return") {
-          clearInterval(catWatchdog); catWatchdog = 0; return;
-        }
-        if (performance.now() - (catLastTs || 0) > 110) catLoop(performance.now());
-      }, 33);
-    }
-  }
-  // 多帧序列：[[帧名, 停留ms, 淡入ms], ...]，逐帧交叉淡入后回调
-  function playCatSeq(steps, done) {
-    let i = 0;
-    const step = () => {
-      if (i >= steps.length) { if (done) done(); return; }
-      const s = steps[i++];
-      setCatFrame(s[0], s[2], s[3]);
-      catLater(step, s[1]);
-    };
-    step();
-  }
-  function catSleep() {
-    clearCatTimers(); stopCatRaf(); catGlide = null; cacheCatBase();
-    catState = catAnimOn() ? "sleep" : "static";
-    catX = 0; catY = 0; catDir = catFaceLeft ? -1 : 1; catBob = 0;
-    setCatFrame("sleep", 90, catFaceLeft);
-    ball.classList.toggle("sleeping", catAnimOn());
-    ball.classList.toggle("anim", catAnimOn());
-    applyCatTransform(0);
-  }
-  function computeRunway(panel) {
-    if (!panel) return null;
-    const r = panel.getBoundingClientRect();
-    return {
-      minX: Math.max(2, r.left + 2),
-      maxX: Math.max(2, r.left + r.width - 90),
-      y: Math.max(2, r.top - CAT_H + 8)
-    };
-  }
-  function catWake(panel) {
-    if (!catAnimOn()) { catSleep(); return; }
-    ball.classList.add("anim");
-    ball.classList.remove("sleeping");
-    runway = computeRunway(panel) || runway;
-    if (catState === "walk" || catState === "turn" || catState === "wake") return;
-    clearCatTimers(); stopCatRaf();
-    catState = "wake";
-    catBob = 0; applyCatTransform(0);
-    const fl = catFaceLeft;
-    playCatSeq([
-      ["settle7", 300, 90, fl], ["settle6", 300, 90, fl], ["settle5", 320, 90, fl],
-      ["settle4", 340, 90, fl], ["stretch", 760, 120, fl], ["stand", 420, 120, fl]
-    ], () => { if (catState === "wake") startCatWalk(); });
-  }
-  function startCatWalk() {
-    if (!panelOpen || !catAnimOn()) { catReturn(); return; }
-    const panel = rootEl.querySelector(".panel");
-    runway = computeRunway(panel) || runway;
-    if (!runway) { catReturn(); return; }
-    cacheCatBase();
-    catState = "walk";
-    const targetX = Math.max(runway.minX, Math.min(runway.maxX, catBaseX + catX)) - catBaseX;
-    const targetY = runway.y - catBaseY;
-    // 默认右上角猫已贴跑道右端：朝有空间的一侧走，不先原地转身
-    if (runway.maxX - (catBaseX + targetX) < 40) catDir = -1;
-    else if (catBaseX + targetX - runway.minX < 40) catDir = 1;
-    else catDir = catFaceLeft ? -1 : 1;
-    // 上跑道滑行在循环里插值（CSS transition 会被下一帧取消造成瞬移）
-    catGlide = { fx: catX, fy: catY, tx: targetX, ty: targetY, t0: performance.now(), dur: 520 };
-    catWalkIdx = 0; catDistAcc = 0;
-    setCatFrame(CAT_WALK[0], 60, catDir < 0);
-    ensureCatLoop();
-  }
-  function catReturn() {
-    if (!catAnimOn()) { catSleep(); return; }
-    if (catState === "sleep" && catX === 0 && catY === 0) return;
-    clearCatTimers();
-    ball.classList.remove("sleeping");
-    catState = "return";
-    catGlide = null;
-    catDistAcc = 0;
-    ensureCatLoop();
-  }
-  // 走路推进：按行进距离换帧（步频与速度同步）+ 身体起伏
-  function catWalkAdvance(dist) {
-    catDistAcc += dist; catDistTotal += dist;
-    catBob = -Math.abs(Math.sin(catDistTotal / 24 * Math.PI)) * 1.4;
-    // 每 6px 换一帧：8 帧一循环位移 48px ≈ 步幅，脚落地不滑步；硬切无双影
-    if (catDistAcc >= 6) {
-      catDistAcc %= 6;
-      catWalkIdx = (catWalkIdx + 1) % CAT_WALK.length;
-      setCatFrame(CAT_WALK[catWalkIdx], 0, catDir < 0);
-    }
-  }
-  // 到头转身：走转身帧序列（不镜像），转完朝向翻转继续走
-  function catTurn() {
-    catState = "turn";
-    catBob = 0; applyCatTransform(0);
-    const toLeft = catDir > 0;
-    const turnFrames = ["turn1", "turn2", "turn3", "turn4", "turn5", "turn6", "turn7", "turn8"];
-    const seq = (toLeft ? turnFrames : turnFrames.slice().reverse())
-      .map((f) => [f, 105, 0]); // 小弧线带步转身 8 帧硬切，无交叉淡入双影
-    // 转身帧本身已朝向目标方向、不镜像；走路帧向左时才镜像
-    playCatSeq(seq, () => {
-      if (catState !== "turn") return;
-      catDir = toLeft ? -1 : 1; catFaceLeft = toLeft;
-      if (!panelOpen) { catReturn(); return; }
-      catState = "walk";
-      catWalkIdx = 0; catDistAcc = 0;
-      setCatFrame(CAT_WALK[0], 0, catDir < 0);
-      applyCatTransform(0);
-      ensureCatLoop();
-    });
-  }
-  function catLoop(ts) {
-    catRaf = 0;
-    if (catState !== "walk" && catState !== "return") return;
-    if (document.hidden) { // 不可见时降频等待，绝不让循环链断掉
-      catLastTs = ts;
-      catRaf = requestAnimationFrame(catLoop);
-      return;
-    }
-    const dt = catLastTs ? Math.min(100, ts - catLastTs) : 16;
-    catLastTs = ts;
-    if (catState === "walk") {
-      if (!panelOpen) { catReturn(); }
-      else if (catGlide) { // 滑上跑道：缓出插值，步态按实际位移走
-        const g = catGlide, k = Math.min(1, (ts - g.t0) / g.dur), e = 1 - Math.pow(1 - k, 3);
-        const nx = g.fx + (g.tx - g.fx) * e, ny = g.fy + (g.ty - g.fy) * e;
-        catWalkAdvance(Math.hypot(nx - catX, ny - catY));
-        catX = nx; catY = ny;
-        if (k >= 1) catGlide = null;
-        applyCatTransform(0);
-      } else {
-        const absX = catBaseX + catX;
-        const room = catDir > 0 ? runway.maxX - absX : absX - runway.minX;
-        if (room <= 0.5) { catTurn(); return; }
-        // 靠近端点减速缓入，起步加速，步态不突兀
-        const ease = Math.max(0.3, Math.min(1, room / 34));
-        const step = Math.min(room, 0.046 * dt * ease);
-        catX += catDir * step;
-        catY = runway.y - catBaseY;
-        catWalkAdvance(step);
-        applyCatTransform(0);
-      }
-    } else { // return：走回原位，近窝减速，再坐下→趴下→蜷睡
-      const dx = -catX, dy = -catY;
-      const dist = Math.hypot(dx, dy);
-      if (dist <= 2) {
-        catX = 0; catY = 0; catBob = 0;
-        applyCatTransform(0);
-        catState = "settle";
-        catFaceLeft = catDir < 0; applyCatTransform(0);
-        const fl = catFaceLeft;
-        playCatSeq([
-          ["settle1", 300, 80, fl], ["settle2", 340, 80, fl], ["settle3", 340, 80, fl],
-          ["settle4", 380, 90, fl], ["settle5", 420, 90, fl], ["settle6", 460, 90, fl],
-          ["settle7", 520, 90, fl]
-        ], () => { if (catState === "settle") catSleep(); });
-        return;
-      }
-      catDir = dx < -4 ? -1 : 1;
-      const speed = Math.max(42, Math.min(128, dist * 1.6)); // px/s，远快近慢
-      const step = Math.min(dist, speed * dt / 1000);
-      catX += dx / dist * step;
-      catY += dy / dist * step;
-      catWalkAdvance(step);
-      applyCatTransform(0);
-    }
-    positionCatBubble();
-    if (catState === "walk" || catState === "return") ensureCatLoop();
-  }
+  function applyCatAnim() { ball.classList.toggle("anim", catAnimOn()); }
+  function catAbs() { return { x: ball.offsetLeft, y: ball.offsetTop }; }
   document.addEventListener("visibilitychange", () => {
     ball.classList.toggle("paused", document.hidden);
-    if (!document.hidden && (catState === "walk" || catState === "return")) {
-      catLastTs = 0;
-      ensureCatLoop();
-    }
   });
-  // 面板位置/高度变化时同步跑道；猫在走时贴回顶边
-  function catSyncRunway(panel) {
-    const r = computeRunway(panel);
-    if (!r) return;
-    runway = r;
-    if (catState === "walk" && !catGlide) {
-      cacheCatBase();
-      catY = runway.y - catBaseY;
-      catX = Math.max(runway.minX, Math.min(runway.maxX, catBaseX + catX)) - catBaseX;
-      applyCatTransform(0);
-      ensureCatLoop();
-    }
-  }
-  setCatFrame("sleep", 0);
   function placeBall() {
     const pos = state && state.settings.ballPos;
     if (pos) { ball.style.left = pos.x + "px"; ball.style.top = pos.y + "px"; ball.style.right = "auto"; ball.style.bottom = "auto"; }
     else { ball.style.right = "18px"; ball.style.top = "18px"; ball.style.left = "auto"; ball.style.bottom = "auto"; }
     ball.style.display = state && state.settings.ballEnabled ? "" : "none";
-    cacheCatBase();
-    if (!panelOpen) catSleep();
+    applyCatAnim();
+    positionCatBubble();
+    if (typeof placeAssertBtn === "function") placeAssertBtn();
   }
   let drag = null;
   ball.addEventListener("pointerdown", (e) => {
@@ -684,14 +446,8 @@
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
     if (drag.moved) {
-      if (catState !== "drag") { // 拖动停步趴好
-        clearCatTimers(); stopCatRaf();
-        catState = "drag";
-        ball.classList.remove("sleeping");
-        setCatFrame("settle5", 120, catFaceLeft);
-      }
-      ball.style.left = Math.max(-catX, Math.min(innerWidth - 88 - catX, drag.left + dx)) + "px";
-      ball.style.top = Math.max(-catY, Math.min(innerHeight - 80 - catY, drag.top + dy)) + "px";
+      ball.style.left = Math.max(0, Math.min(innerWidth - 56, drag.left + dx)) + "px";
+      ball.style.top = Math.max(0, Math.min(innerHeight - 56, drag.top + dy)) + "px";
       ball.style.right = "auto"; ball.style.bottom = "auto";
       const p = rootEl.querySelector(".panel");
       if (panelOpen && p) positionPanel(p);
@@ -704,20 +460,11 @@
     const moved = drag.moved;
     drag = null;
     if (moved) {
-      // 把猫的视觉位置折回原位，松手处就是新家
-      ball.style.left = Math.max(0, Math.min(innerWidth - 88, ball.offsetLeft + catX)) + "px";
-      ball.style.top = Math.max(0, Math.min(innerHeight - 80, ball.offsetTop + catY)) + "px";
-      catX = 0; catY = 0; catDir = 1;
-      applyCatTransform(0);
       state.settings.ballPos = { x: ball.offsetLeft, y: ball.offsetTop };
       await save({ settings: state.settings });
-      if (recording) { catSleep(); }
-      else if (panelOpen) {
-        const p = rootEl.querySelector(".panel");
-        if (p) positionPanel(p);
-        catState = "wake"; setCatFrame("stand", 280);
-        catLater(() => startCatWalk(), 350);
-      } else catReturn();
+      if (panelOpen) { const p = rootEl.querySelector(".panel"); if (p) positionPanel(p); }
+      if (recording) placeAssertBtn();
+      positionCatBubble();
     } else if (recording) {
       stopRecordingDirect();
     } else {
@@ -746,29 +493,20 @@
   // 横向与球同侧对齐，整体钳制在视口内。球始终保留可见，点球可收起面板。
   function positionPanel(panel) {
     const bx = ball.offsetLeft, by = ball.offsetTop, pw = panel.offsetWidth, ph = panel.offsetHeight;
-    let left = bx + 44 > innerWidth / 2 ? bx + 88 - pw : bx;
-    let top = by + 40 <= innerHeight / 2 ? by + 86 : by - ph - 8;
+    let left = bx + 28 > innerWidth / 2 ? bx + 56 - pw : bx;
+    let top = by + 28 <= innerHeight / 2 ? by + 64 : by - ph - 8;
     if (top + ph > innerHeight - 8) top = Math.max(8, innerHeight - ph - 8);
-    // 顶边给猫留跑道：空间够时面板顶部至少留出猫身高度
-    if (top < CAT_H - 6 && CAT_H - 6 + ph <= innerHeight - 8) top = CAT_H - 6;
     // 面板太高钳制后可能盖住猫：横向让开，保证橘猫始终可见
-    if (top < by + 80 && top + ph > by) {
-      const aside = bx + 44 > innerWidth / 2 ? bx - pw - 8 : bx + 94;
+    if (top < by + 56 && top + ph > by) {
+      const aside = bx + 28 > innerWidth / 2 ? bx - pw - 8 : bx + 64;
       if (aside >= 8 && aside + pw <= innerWidth - 8) left = aside;
     }
     panel.style.left = Math.max(8, Math.min(innerWidth - pw - 8, left)) + "px";
     panel.style.top = Math.max(8, top) + "px";
   }
-  let wasPanelOpen = false;
   function render() {
-    const opened = panelOpen && !wasPanelOpen;
-    const closed = !panelOpen && wasPanelOpen;
-    wasPanelOpen = panelOpen;
     rootEl.innerHTML = "";
-    if (!panelOpen || !state) {
-      if (closed) catReturn();
-      return;
-    }
+    if (!panelOpen || !state) return;
     const panel = document.createElement("div");
     panel.className = "panel " + (isDark() ? "dark" : "light");
     panel.style.left = "8px"; panel.style.top = "8px";
@@ -779,8 +517,6 @@
       patrol: vPatrol, replay: vReplay, errors: vErrors, envswitch: vEnvSwitch, apicompare: vApiCompare, record: vRecord, perf: vPerf, deadlinks: vDeadLinks, reminder: vReminder };
     (views[view] || vHome)(panel);
     positionPanel(panel);
-    if (opened) catWake(panel);
-    else catSyncRunway(panel);
   }
   function go(v, arg) { view = v; viewArg = arg; render(); }
   function header(panel, title, tagline, showBack) {
@@ -3267,8 +3003,8 @@
   function placeAssertBtn() {
     if (!recAssertBtn) return;
     const cp = catAbs();
-    recAssertBtn.style.left = Math.max(8, Math.min(innerWidth - 120, cp.x + 44 > innerWidth / 2 ? cp.x - 108 : cp.x + 92)) + "px";
-    recAssertBtn.style.top = Math.max(8, cp.y + 44) + "px";
+    recAssertBtn.style.left = Math.max(8, Math.min(innerWidth - 120, cp.x + 28 > innerWidth / 2 ? cp.x - 108 : cp.x + 64)) + "px";
+    recAssertBtn.style.top = Math.max(8, cp.y + 16) + "px";
   }
   function setRecording(on) {
     recording = on;
@@ -3875,7 +3611,7 @@
     const place = () => {
       const cp = catAbs();
       bubble.style.left = Math.max(8, Math.min(innerWidth - 248, cp.x - 156)) + "px";
-      bubble.style.top = (cp.y + 84) + "px";
+      bubble.style.top = (cp.y + 62) + "px";
     };
     place();
     setTimeout(() => bubble.remove(), 15000);
@@ -3976,7 +3712,7 @@
     intro.className = "help-intro";
     intro.innerHTML = '<img src="' + chrome.runtime.getURL("icons/cat.webp") + '" alt="橘猫">' +
       '<div><div style="font-weight:700">橘猫测试助手 v' + VERSION + '</div>' +
-      '<div class="sub" style="margin-top:2px">点睡觉橘猫开面板，它会伸懒腰在面板顶边踱步；关面板或录制时走回趴下睡。拖动可挪位置，设置里可关动态。账号、快照、配置只存本机，不收集、不上报。</div></div>';
+      '<div class="sub" style="margin-top:2px">点睡觉橘猫开面板，它就在原位呼吸睡觉；拖动可挪位置，设置里可关呼吸效果。账号、快照、配置只存本机，不收集、不上报。</div></div>';
     body.appendChild(intro);
     const addCard = (ic, name, act) => {
       const info = HELP_INFO[act];
@@ -4027,7 +3763,7 @@
     card.className = "card";
     card.innerHTML =
       '<label class="check"><input type="checkbox" data-set="ball"> 显示悬浮橘猫</label>' +
-      '<label class="check"><input type="checkbox" data-set="catanim"> 动态橘猫（开面板伸懒腰踱步，关掉为静态睡猫）</label>' +
+      '<label class="check"><input type="checkbox" data-set="catanim"> 橘猫呼吸（睡觉呼吸+小 Zzz，关掉为静态睡猫）</label>' +
       '<label class="f">账号有效期：提前几天提醒快照过期</label>' +
       '<input type="number" data-set="remind" min="0" max="30" value="' + (state.settings.remindDays == null ? 1 : state.settings.remindDays) + '">' +
       '<div class="actions"><button class="btn" data-set="resetpos">悬浮球回到右上角</button></div>' +
@@ -4045,14 +3781,13 @@
     catCb.onchange = async () => {
       state.settings.catAnim = catCb.checked;
       await save({ settings: state.settings });
-      if (catCb.checked && panelOpen) { catState = "sleep"; catWake(rootEl.querySelector(".panel")); }
-      else catSleep();
-      toast(catCb.checked ? "动态橘猫已开启" : "动态橘猫已关闭，静态睡猫");
+      applyCatAnim();
+      toast(catCb.checked ? "橘猫呼吸已开启" : "橘猫呼吸已关闭，静态睡猫");
     };
     card.querySelector('[data-set="resetpos"]').onclick = async () => {
       state.settings.ballPos = null;
       await save({ settings: state.settings }); placeBall();
-      if (panelOpen) { const p = rootEl.querySelector(".panel"); if (p) { positionPanel(p); catSyncRunway(p); } }
+      if (panelOpen) { const p = rootEl.querySelector(".panel"); if (p) positionPanel(p); }
       toast("悬浮球已回到右上角");
     };
     const cf = card.querySelector('[data-set="clearfill"]');
@@ -4091,7 +3826,7 @@
           rules: cfg.rules || [], intercept: cfg.intercept || [],
           mocks: cfg.mocks || [], links: cfg.links || [], environments: cfg.environments || []
         });
-        toast("配置已导入"); render();
+        toast("配置已导入"); placeBall(); render();
       } catch (e) { toast("导入失败：JSON 不合法"); }
     };
   }

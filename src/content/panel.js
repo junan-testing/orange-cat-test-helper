@@ -5,7 +5,7 @@
   window.__octhPanelLoaded = true;
   const U = window.OCTHUtils;
   const SKILLS = window.OCTHSKILLS || [];
-  const VERSION = "0.6.4";
+  const VERSION = "0.6.5";
 
   const ICONS = {
     swap: '<path d="M4 7h13M13 3l4 4-4 4M20 17H7M11 13l-4 4 4 4"/>',
@@ -925,11 +925,19 @@
     }
     return "";
   }
+  /* 面板是内容脚本，chrome.permissions 在内容脚本里不存在（直调会抛 TypeError
+     且无任何提示，v0.6.4 添加规则点了没反应就是这个原因）。统一发消息给后台
+     申请；后台被手势限制拒绝时会开授权页兜底。 */
+  async function requestPermission(origins) {
+    if (!origins || !origins.length) return false;
+    const res = await send({ type: "octh:request-permission", origins });
+    if (res && res.granted) return true;
+    // 后台可能在等授权页时被回收、消息提前断开；授权页里点了允许的话权限其实已生效，复查一次
+    const chk = await send({ type: "octh:has-permission-origins", origins });
+    return !!(chk && chk.granted);
+  }
   async function ensurePermissionForRule(rule) {
-    const origins = U.ruleToOrigins(rule.pattern);
-    const has = await chrome.permissions.contains({ origins }).catch(() => false);
-    if (has) return true;
-    return chrome.permissions.request({ origins }).catch(() => false);
+    return requestPermission(U.ruleToOrigins(rule.pattern));
   }
   function prodGuard(rule) {
     if (U.isProductionLike(location.hostname) && !rule.allowProd) {
@@ -977,15 +985,23 @@
       };
       rulesEl.appendChild(row);
     }
-    ruleCard.querySelector('[data-r="add"]').onclick = async () => {
+    ruleCard.querySelector('[data-r="add"]').onclick = async (e) => {
+      const btn = e.currentTarget;
       const pattern = ruleCard.querySelector('[data-r="pattern"]').value.trim();
       if (!pattern) { toast("先输入域名规则"); return; }
-      const r = { id: uid(), pattern, allowProd: false, accounts: [] };
-      const granted = await ensurePermissionForRule(r);
-      state.rules.push(r);
-      await save({ rules: state.rules });
-      toast(granted ? "规则已添加并授权" : "规则已添加，但未授权该域名（切换时需授权）");
-      render();
+      if (btn.disabled) return;
+      btn.disabled = true; btn.textContent = "授权中…";
+      try {
+        const r = { id: uid(), pattern, allowProd: false, accounts: [] };
+        const granted = await ensurePermissionForRule(r);
+        state.rules.push(r);
+        await save({ rules: state.rules });
+        toast(granted ? "规则已添加并授权" : "规则已添加，但未授权该域名（切换时需授权）");
+        render();
+      } catch (err) {
+        btn.disabled = false; btn.textContent = "添加规则并授权";
+        toast("添加失败：" + (err && err.message || err));
+      }
     };
 
     if (!rule) {
@@ -3077,8 +3093,7 @@
           const acc = currentAccount(rule);
           if (acc && acc.snapshot) {
             const origins = [new URL(target).origin + "/*"];
-            const has = await chrome.permissions.contains({ origins }).catch(() => false);
-            const granted = has || await chrome.permissions.request({ origins }).catch(() => false);
+            const granted = await requestPermission(origins);
             if (granted) {
               await send({ type: "octh:apply-snapshot", url: target, cookies: acc.snapshot.cookies });
               toast("账号 Cookie 已跟随，正在跳转…");

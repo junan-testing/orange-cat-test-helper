@@ -29,6 +29,36 @@ async function hasHostPermission(url) {
   } catch (e) { return false; }
 }
 
+/* 域名授权：面板是内容脚本，拿不到 chrome.permissions，只能发消息到这里。
+   先直接申请；Chrome 若因缺少用户手势拒绝（抛错），开授权页让用户点按钮
+   申请，结果经 octh:grant-result 回传。用户在授权页拒绝（返回 false）不重复弹窗。 */
+const pendingGrants = new Map(); // token -> {resolve, tabId}
+async function requestPermission(origins) {
+  if (!origins || !origins.length) return false;
+  if (await chrome.permissions.contains({ origins }).catch(() => false)) return true;
+  try {
+    return await chrome.permissions.request({ origins });
+  } catch (e) {
+    return openGrantPage(origins);
+  }
+}
+function openGrantPage(origins) {
+  return new Promise((resolve) => {
+    const token = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    const url = chrome.runtime.getURL("src/pages/grant.html") +
+      "?token=" + token + "&origins=" + encodeURIComponent(JSON.stringify(origins));
+    chrome.tabs.create({ url }, (tab) => {
+      if (chrome.runtime.lastError || !tab) { resolve(false); return; }
+      pendingGrants.set(token, { resolve, tabId: tab.id });
+    });
+  });
+}
+chrome.tabs.onRemoved.addListener((tabId) => {
+  for (const [token, p] of pendingGrants) {
+    if (p.tabId === tabId) { pendingGrants.delete(token); p.resolve(false); }
+  }
+});
+
 async function injectPanel(tabId) {
   await chrome.scripting.executeScript({
     target: { tabId },
@@ -142,10 +172,19 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         case "octh:has-permission":
           sendResponse({ ok: true, granted: await hasHostPermission(msg.url) }); break;
         case "octh:request-permission": {
-          // 权限申请必须由用户手势触发，面板在点击时直接调用 chrome.permissions.request；
-          // 这里仅作兜底（部分浏览器允许）。
-          const granted = await chrome.permissions.request({ origins: msg.origins }).catch(() => false);
+          const granted = await requestPermission(msg.origins || []);
           sendResponse({ ok: true, granted });
+          break;
+        }
+        case "octh:has-permission-origins": {
+          const granted = await chrome.permissions.contains({ origins: msg.origins || [] }).catch(() => false);
+          sendResponse({ ok: true, granted });
+          break;
+        }
+        case "octh:grant-result": {
+          const p = pendingGrants.get(msg.token);
+          if (p) { pendingGrants.delete(msg.token); p.resolve(!!msg.granted); }
+          sendResponse({ ok: true });
           break;
         }
         case "octh:snapshot-cookies":

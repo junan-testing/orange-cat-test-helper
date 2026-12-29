@@ -8,7 +8,7 @@ const ok = (cond, msg) => { console.log((cond ? "✔ " : "✖ ") + msg); if (!co
 
 const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "utf8"));
 ok(manifest.manifest_version === 3, "manifest_version = 3");
-ok(manifest.version === "0.6.4", "version = 0.6.4");
+ok(manifest.version === "0.6.5", "version = 0.6.5");
 const refs = [manifest.background.service_worker,
   ...Object.values(manifest.icons),
   ...manifest.web_accessible_resources.flatMap((r) => r.resources)];
